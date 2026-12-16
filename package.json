@@ -1,0 +1,17 @@
+{
+  "name": "malt-extension",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test --test-concurrency=1"
+  },
+  "dependencies": {
+    "@dewebprotocol/malt": "https://github.com/DeWebProtocol/malt-ts/archive/d82609917289963015b091f6bef8e94e984ea52c.tar.gz"
+  }
+}

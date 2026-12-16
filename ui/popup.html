@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MALT Extension</title>
+  <link rel="stylesheet" href="extension.css">
+  <script type="module" src="popup.mjs"></script>
+</head>
+<body class="popup">
+  <header>
+    <img alt="" src="mark.svg" width="28" height="28"><strong>MALT</strong> Extension
+    <button id="refresh">Refresh</button>
+  </header>
+  <main>
+    <section class="vault" aria-label="Encrypted workspace">
+      <button type="button" id="open-files" class="primary">Open encrypted files</button>
+      <small id="target"></small>
+    </section>
+    <h1>Bucket permissions</h1>
+    <p id="status" role="status">Loading permissions…</p>
+    <p id="error" role="alert" hidden></p>
+    <div id="grants"></div>
+    <section class="identity" aria-labelledby="identity">
+      <h2 id="identity">Signing device</h2>
+      <p id="about-device">Keys identify this extension. Your Gateway login determines your Bucket permissions.</p>
+      <div id="devices"></div>
+    </section>
+    <details id="settings">
+      <summary>Gateway settings</summary>
+      <form id="gateway">
+        <label for="origin">Trusted Console origin</label>
+        <input type="url" id="origin" spellcheck="false" required autocomplete="off">
+        <small>Use a Gateway you trust. Switching closes current sessions. Each Gateway has separate keys and permissions.</small>
+        <div class="actions">
+          <button type="button" id="default">Use default</button>
+          <button type="submit" class="primary">Save Gateway</button>
+        </div>
+        <p role="status" id="saved"></p>
+      </form>
+    </details>
+  </main>
+  <template id="grant">
+    <article class="card" data-grant>
+      <div class="row">
+        <strong class="app"></strong>
+        <span class="access"></span>
+      </div>
+      <div class="scope"></div>
+      <div class="row footer">
+        <small class="duration"></small>
+        <button class="danger" data-revoke>Revoke</button>
+      </div>
+      <div class="confirm" hidden>
+        <p>End sessions using this permission? Other permissions and the device key will stay in place.</p>
+        <div class="actions">
+          <button data-cancel>Cancel</button>
+          <button class="destructive" data-confirm>Revoke access</button>
+        </div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

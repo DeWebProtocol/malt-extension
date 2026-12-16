@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "137",
+  "name": "MALT Extension",
+  "description": "Approve scoped UnixFS access, sign MALT commits and manage Bucket permissions.",
+  "version": "0.0.1",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApFx7uCDOQCZ0nCwEdMa7qnS8NWcaybLEQesYp1el8EsSxfTMbzVKtfLWD2pFztLLv9zBWN4TRd9ES1GdRQ8GNwKHXDhABTuFFRe43BeVEQwJe5ONucIhSHA5hqQ2mTMTWXamMC4dklWB3VvsophS1BOEr+7jB6/6KMb8xIuyFyr1idyoTMiA9LF9zjLE787ewFpWPYEm4Q37sWHxUTfB7nWddA/zAgQZQ4lACeH+fZO3lN2CJb6ikwFEo3n34bORwzVuY3e2wpNbJGd8xVnsHRjm5V/cRVqPEPx5aN8PuyFrQNsfEX4HomfAHm3OL0o/rIa5QyJZX7tSFS0DlvYBgwIDAQAB",
+  "permissions": ["cookies", "storage"],
+  "host_permissions": ["https://gateway.deweb.world/*"],
+  "optional_host_permissions": ["https://*/*"],
+  "externally_connectable": { "matches": ["https://*/*"] },
+  "background": { "service_worker": "worker.mjs", "type": "module" },
+  "action": { "default_popup": "ui/popup.html", "default_title": "MALT permissions" },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; object-src 'none'; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'none'"
+  },
+  "incognito": "not_allowed"
+}
