@@ -1,5 +1,4 @@
-import { createVault } from './shared/kms.mjs'
-import { createProvider } from './shared/provider.mjs'
+import { kms } from './shared/kms.mjs'
 import { installBridge } from './bridge.mjs'
 
-installBridge({ chrome, vault: createVault(), createProvider, fetch })
+installBridge({ chrome, vault: kms.vault(), createHost: kms.host, fetch })

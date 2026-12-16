@@ -3,8 +3,7 @@ import assert from 'node:assert/strict'
 import { setImmediate } from 'node:timers/promises'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { extensionId } from './vendor/malt-app-sdk/extension.mjs'
-import { createProvider } from './vendor/malt-app-sdk/provider.mjs'
+import { kms } from '@dewebprotocol/malt/kms'
 import { installBridge } from './bridge.mjs'
 import { chooseOrigin, getOrigin, parseOrigin } from './gateway.mjs'
 import { defaultOrigin as origin } from './config.mjs'
@@ -62,7 +61,7 @@ function fixture() {
     const body = url.endsWith('/profile') ? { user } : bucket
     return { ok: true, status: 200, async json() { return structuredClone(body) } }
   }
-  installBridge({ chrome, vault, createProvider, fetch })
+  installBridge({ chrome, vault, createHost: kms.host, fetch })
 
   function connect(sender = {}) {
     const replies = new Map()
@@ -104,11 +103,11 @@ function fixture() {
     denyPermission() { approved = false } }
 }
 
-test('unpacked extension identity and default Gateway match the app SDK and manifest', async () => {
+test('unpacked extension identity and default Gateway match the KMS entry point and manifest', async () => {
   const manifest = JSON.parse(await readFile(new URL('./manifest.json', import.meta.url), 'utf8'))
   const id = createHash('sha256').update(Buffer.from(manifest.key, 'base64')).digest('hex')
     .slice(0, 32).replace(/./g, c => String.fromCharCode(97 + Number.parseInt(c, 16)))
-  assert.equal(id, extensionId)
+  assert.equal(id, kms.extensionId)
   assert.deepEqual(manifest.host_permissions, [origin + '/*'])
   assert.equal(manifest.content_scripts, undefined)
   assert.equal(manifest.web_accessible_resources, undefined)

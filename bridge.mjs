@@ -24,7 +24,7 @@ function isRecord(obj) {
   return obj && typeof obj === 'object' && !Array.isArray(obj)
 }
 
-export function installBridge({ chrome, vault, createProvider, fetch }) {
+export function installBridge({ chrome, vault, createHost, fetch }) {
   const clients = new Set()
   let current
   let generation = 0
@@ -85,7 +85,7 @@ export function installBridge({ chrome, vault, createProvider, fetch }) {
       }
       if (!clients.has(disconnect)) return
       connection = permissions.connect()
-      provider = createProvider({ vault, appId: 'unixfs', gateway: origin + '/api', authorize: connection.authorize })
+      provider = createHost({ vault, appId: 'unixfs', gateway: origin + '/api', authorize: connection.authorize })
     }).catch(disconnect)
     port.onMessage.addListener(async message => {
       await ready

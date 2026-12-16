@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash, verify } from 'node:crypto'
 import { once } from 'node:events'
-import { cp, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { cp, mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join, resolve, sep } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -21,15 +21,11 @@ if (live) {
 let apiKey = 'api-test'
 let input, replies, requestID = 0
 const { chromium } = createRequire(import.meta.url)('playwright')
-const { values } = parseArgs({ options: { sdk: { type: 'string' }, browser: { type: 'string' }, malt: { type: 'string' } } })
+const { values } = parseArgs({ options: { browser: { type: 'string' }, malt: { type: 'string' } } })
 const browser = values.browser || process.env.MALT_EXTENSION_TEST_CHROME
 const root = fileURLToPath(new URL('..', import.meta.url))
-const sdk = resolve(values.sdk ?? join(root, 'vendor/malt-app-sdk'))
 const malt = resolve(values.malt ?? join(root, 'node_modules/@dewebprotocol/malt'))
 const modules = new Map()
-for (const name of ['index.mjs', 'extension.mjs', 'provider.mjs', 'kms.mjs']) {
-  modules.set('/' + name, await readFile(join(sdk, name)))
-}
 
 // Two ports on the same loopback host exercise exact-origin checks. The
 // untrusted page also has the SDK and the cookie, just like the Console.
@@ -167,8 +163,13 @@ async function build(directory, origin) {
     'gateway.mjs', 'ui', 'lib', 'LICENSE', 'vendor/go-LICENSE']) {
     await cp(join(root, name), join(directory, name), { recursive: true })
   }
-  execFileSync(process.execPath, [join(directory, 'build.mjs'), '--sdk', sdk, '--origin', origin, '--malt', malt],
+  execFileSync(process.execPath, [join(directory, 'build.mjs'), '--origin', origin, '--malt', malt],
     { cwd: directory, timeout: 15_000, stdio: live ? ['ignore', 2, 2] : 'inherit' })
+  // Serve the exact same KMS modules as the worker from a clean test build.
+  const shared = join(directory, 'dist', 'shared')
+  for (const name of await readdir(shared, { recursive: true })) {
+    if (name.endsWith('.mjs')) modules.set('/' + name.split(sep).join('/'), await readFile(join(shared, name)))
+  }
 }
 
 // Verify the fixed test vector against the extension's actual public key,
@@ -307,8 +308,8 @@ async function exercise(context, directory, origin, other) {
   }
   await context.addCookies([{ name: 'malt_session', value: 'test', url: origin, httpOnly: true, sameSite: 'Lax' }])
   await page.goto(origin)
-  const probe = target => target.evaluate(async () => (await import('/index.mjs')).probeExtension())
-  assert.equal(await page.evaluate(async () => (await import('/index.mjs')).extensionId), id)
+  const probe = target => target.evaluate(async () => (await import('/kms.mjs')).kms.probeExtension())
+  assert.equal(await page.evaluate(async () => (await import('/kms.mjs')).kms.extensionId), id)
   assert.equal(await probe(page), true, 'The trusted page must reach the actual extension')
   const untrusted = await context.newPage()
   await untrusted.goto(other)
@@ -320,8 +321,8 @@ async function exercise(context, directory, origin, other) {
   assert.equal(await probe(frame), false, 'An embedded page must be rejected')
 
   const key = await page.evaluate(async () => {
-    const { createMalt, createExtensionProvider } = await import('/index.mjs')
-    window.client = createMalt({ provider: createExtensionProvider({ timeoutMs: 15_000 }),
+    const { kms } = await import('/kms.mjs')
+    window.client = kms.connect({ kms: kms.extension({ timeoutMs: 15_000 }),
       gateway: location.origin + '/api', tenantId: 'tenant_test', principalId: 'alice', appId: 'unixfs' })
     window.sessions = {}
     window.push = { push_id: 'save', base_revision: 0, candidate_root: 'bafkqaaa', message: 'First commit' }

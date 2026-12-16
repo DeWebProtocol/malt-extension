@@ -1,12 +1,11 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
-const { values } = parseArgs({ options: { sdk: { type: 'string' }, origin: { type: 'string' }, malt: { type: 'string' } } })
-const sdk = resolve(values.sdk ?? resolve(root, 'vendor/malt-app-sdk'))
+const { values } = parseArgs({ options: { origin: { type: 'string' }, malt: { type: 'string' } } })
 const malt = resolve(values.malt ?? resolve(root, 'node_modules/@dewebprotocol/malt'))
 const manifest = JSON.parse(await readFile(resolve(root, 'manifest.json'), 'utf8'))
 const production = new URL(manifest.host_permissions[0]).origin
@@ -33,9 +32,12 @@ const files = new Map([
   ['config.mjs', 'export const defaultOrigin = ' + JSON.stringify(origin) + '\n'],
   ['manifest.json', JSON.stringify(manifest, null, 2) + '\n']
 ])
-for (const name of ['kms.mjs', 'provider.mjs', 'LICENSE']) {
-  files.set('shared/' + name, await readFile(resolve(sdk, name)))
+// Chromium's extension worker loads local ES modules. Preserve the relative
+// imports of the package's KMS entry point, using the same pin as the writer.
+for (const name of ['kms.mjs', 'scope.mjs', 'kms/host.mjs', 'kms/vault.mjs', 'kms/client.mjs', 'kms/extension.mjs']) {
+  files.set('shared/' + name, await readFile(resolve(malt, 'src', name)))
 }
+files.set('shared/LICENSE', await readFile(resolve(malt, 'LICENSE-APACHE')))
 for (const path of [
   'LICENSE', 'vendor/go-LICENSE',
   'worker.mjs', 'bridge.mjs', 'permissions.mjs', 'gateway.mjs',
@@ -60,6 +62,14 @@ files.set('writer/writer.mjs', await readFile(resolve(malt, 'src/writer.mjs')))
 files.set('writer/LICENSE', await readFile(resolve(malt, 'LICENSE')))
 
 const dist = resolve(root, 'dist')
-for (const dir of ['shared', 'ui', 'lib', 'writer', 'vendor']) await mkdir(resolve(dist, dir), { recursive: true })
+for (const dir of ['shared/kms', 'ui', 'lib', 'writer', 'vendor']) await mkdir(resolve(dist, dir), { recursive: true })
+// An unpacked extension can be rebuilt in place. Drop obsolete generated
+// modules after the new inputs have all passed validation.
+for (const dir of ['shared', 'shared/kms']) {
+  for (const entry of await readdir(resolve(dist, dir), { withFileTypes: true })) {
+    const path = dir + '/' + entry.name
+    if (entry.isFile() && path.endsWith('.mjs') && !files.has(path)) await unlink(resolve(dist, path))
+  }
+}
 for (const [path, bytes] of files) await writeFile(resolve(dist, path), bytes)
 console.log('Built', manifest.name, 'for', origin, 'in', dist)

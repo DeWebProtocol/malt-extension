@@ -117,20 +117,21 @@ cookies omitted. Private keys and recovery keys stay inside the extension.
 
 ## Development and checks
 
-The default build uses the vendored MALT app SDK and the exact
-`@dewebprotocol/malt` tarball in `package-lock.json`. The build checks
-the writer assets against the package checksums and copies the KZG writer,
-its provenance and licenses. The dependency and SDK paths can be
-overridden for local development. A development build can also select one
-loopback origin with an explicit non-default port.
+The extension consumes the KMS and writer modules from one
+`@dewebprotocol/malt` revision pinned in `package-lock.json`. The build
+packages the KMS modules for local use by the extension, checks the writer
+assets against the package checksums and copies the KZG writer, provenance
+and licenses. Use `--malt` to test a local `malt-ts` checkout containing
+the packaged WASM assets. A development build can also select one loopback
+origin with an explicit non-default port.
 
 ```sh
-node build.mjs --sdk ../malt-app-sdk --malt ../gateway/console/node_modules/@dewebprotocol/malt --origin http://127.0.0.1:8123
+node build.mjs --malt ../malt-ts --origin http://127.0.0.1:8123
 ```
 
 For the browser test, install Playwright separately as in
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml). With Playwright
 and its Chromium browser available, run `node scripts/real-browser.mjs`.
 It creates an isolated loopback fixture, an unpacked build and a disposable
-browser profile. The script also accepts `--sdk`, `--malt` and
+browser profile. The script also accepts `--malt` and
 `--browser` paths. Keep generated builds and browser profiles out of Git.

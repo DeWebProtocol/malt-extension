@@ -18,8 +18,7 @@ If Playwright is already installed, point `NODE_PATH` at its parent
 | Option | Default | Purpose |
 | --- | --- | --- |
 | `--browser` | Playwright Chromium | Path to a Chrome or Chromium executable supporting CDP `Extensions.loadUnpacked` |
-| `--sdk` | `vendor/malt-app-sdk` | SDK source directory for both the Console fixture and the extension build |
-| `--malt` | `node_modules/@dewebprotocol/malt` | Package containing the writer and its checksum manifest |
+| `--malt` | `node_modules/@dewebprotocol/malt` | Package containing the KMS modules, writer and checksum manifest used by both the Console fixture and the extension build |
 
 By default the script builds a temporary copy, starts two loopback origins on random
 ports, and runs one browser. Its temporary profile, downloads and build are
