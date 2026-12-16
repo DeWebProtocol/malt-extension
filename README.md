@@ -63,6 +63,9 @@ does not require a hardware token or per-signature PIN.
 Choose **Open encrypted files** in the extension. Check the Gateway
 address in the extension tab before entering an API key. An encrypted
 Bucket opened from Console is preselected after this separate sign-in.
+Use an existing account API key or ask the deployment operator to issue
+one. The Console login cookie does not unlock files. Keep the API key and
+the Bucket recovery key separate. Never enter an operator token here.
 
 - Create an encrypted Bucket or select an existing one. For a new Bucket,
   generate a recovery key and save it securely before initialization.
