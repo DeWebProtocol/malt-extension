@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bucket access request · MALT</title>
+  <link rel="stylesheet" href="extension.css">
+  <script type="module" src="approval.mjs"></script>
+</head>
+<body class="approval">
+  <header><img alt="" src="mark.svg" width="28" height="28"><strong>MALT</strong> Extension</header>
+  <main>
+    <h1>Allow Bucket access?</h1>
+    <p id="loading" role="status">Checking the request…</p>
+    <section id="request" hidden aria-label="Access request">
+      <div class="requester">
+        <strong id="app"></strong>
+        <span id="origin" class="mono"></span>
+      </div>
+      <section class="card">
+        <div id="scope"></div>
+        <div class="capabilities">
+          <strong id="level"></strong>
+          <p id="operations"></p>
+        </div>
+      </section>
+      <label class="remember">
+        <input id="remember" type="checkbox">
+        <span>Remember this permission
+          <small>Otherwise, access ends when this connection closes.</small>
+        </span>
+      </label>
+      <div class="actions">
+        <button id="deny" disabled>Deny</button>
+        <button id="allow" class="primary" disabled>Allow</button>
+      </div>
+    </section>
+    <p id="error" role="alert" hidden></p>
+    <button id="close" hidden>Close</button>
+  </main>
+</body>
+</html>

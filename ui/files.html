@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Encrypted files · MALT Extension</title>
+  <link rel="stylesheet" href="extension.css">
+  <link rel="stylesheet" href="files.css">
+  <script type="module" src="files.mjs"></script>
+</head>
+<body>
+  <header>
+    <img src="mark.svg" alt="" width="28" height="28"><strong>MALT</strong> Extension
+    <div id="identity" hidden>
+      <span class="mono" id="account"></span>
+      <button id="disconnect">Disconnect</button>
+    </div>
+  </header>
+  <main>
+    <div class="top">
+      <h1>Encrypted files</h1>
+      <span id="endpoint" class="mono"></span>
+    </div>
+    <p id="progress" role="status"></p>
+    <p id="error" role="alert" hidden></p>
+    <div id="workspace">
+      <form class="panel narrow" id="login" autocomplete="off">
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="lock">
+          <rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/>
+        </svg>
+        <h2>Connect to the Gateway</h2>
+        <p>Check the address above before entering your API key. The extension keeps it in memory until you disconnect or close this tab.</p>
+        <label for="token">Gateway API key</label>
+        <input id="token" type="password" required autocomplete="off" spellcheck="false">
+        <button class="primary" id="connect" disabled>Connect</button>
+      </form>
+
+      <section id="picker" class="panel" hidden>
+        <div class="top">
+          <h2>Encrypted Buckets</h2>
+          <div class="tools">
+            <button id="reload">Refresh</button>
+            <button id="new" class="primary">New Bucket</button>
+          </div>
+        </div>
+        <form id="create" hidden autocomplete="off">
+          <label for="bucket-name">Bucket name</label>
+          <p>The Gateway can see this name.</p>
+          <div class="tools">
+            <input id="bucket-name" required>
+            <button class="primary">Create</button>
+            <button type="button" id="cancel-create">Cancel</button>
+          </div>
+        </form>
+        <div id="buckets" class="list"></div>
+      </section>
+
+      <section id="selected" hidden>
+        <div class="top">
+          <div>
+            <h2><bdi id="bucket"></bdi></h2>
+            <span id="bucket-id" class="mono"></span>
+          </div>
+          <button id="back">All Buckets</button>
+          <button id="lock" hidden>Lock Bucket</button>
+        </div>
+        <section id="access" class="panel narrow">
+          <form id="unlock" autocomplete="off">
+            <h2>Unlock Bucket</h2>
+            <p>Enter the recovery key for this Bucket. The extension uses it locally to unlock your files.</p>
+            <label for="key">Recovery key</label>
+            <input id="key" type="password" required autocomplete="off" spellcheck="false">
+            <button class="primary">Unlock</button>
+          </form>
+          <div id="setup" hidden>
+            <p>This Bucket is empty. You can generate a new key or enter your own key above. Unlocking will initialize the encrypted directory.</p>
+            <button id="generate">Generate recovery key</button>
+          </div>
+          <form id="backup" hidden autocomplete="off">
+            <h2>Back up your recovery key</h2>
+            <p>Save this key in a secure place. It appears only once. Anyone with this key and access to the encrypted data can read your files.</p>
+            <code id="secret"></code>
+            <p class="warning">MALT cannot recover a lost key.</p>
+            <label class="remember">
+              <input id="saved-key" type="checkbox" required>
+              I saved a copy of the recovery key.
+            </label>
+            <button id="initialize" class="primary" disabled>Initialize Bucket</button>
+            <button type="button" id="discard">Discard key</button>
+          </form>
+        </section>
+        <section id="files" class="panel" hidden>
+          <div class="top">
+            <nav id="path" aria-label="Current folder"></nav>
+            <div class="tools">
+              <button id="refresh">Refresh</button>
+              <button id="new-folder">New folder</button>
+              <button class="primary" id="choose">Upload file</button>
+              <input id="upload" type="file" hidden>
+            </div>
+          </div>
+          <form id="folder" hidden autocomplete="off">
+            <label for="folder-name">Folder name</label>
+            <div class="tools">
+              <input id="folder-name" required>
+              <button class="primary">Create</button>
+              <button type="button" id="cancel-folder">Cancel</button>
+            </div>
+          </form>
+          <p id="limits"></p>
+          <div id="entries" class="list"></div>
+          <small>Downloads are decrypted on this device. Locking the Bucket leaves downloaded files on disk.</small>
+        </section>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
