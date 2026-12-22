@@ -12,6 +12,6 @@
     "test": "node --test --test-concurrency=1"
   },
   "dependencies": {
-    "@dewebprotocol/malt": "https://github.com/DeWebProtocol/malt-ts/archive/d82609917289963015b091f6bef8e94e984ea52c.tar.gz"
+    "@dewebprotocol/malt": "https://github.com/DeWebProtocol/malt-ts/archive/e8a63e12a2ebabe46a2e6f9b17f6a0874bc846bf.tar.gz"
   }
 }
